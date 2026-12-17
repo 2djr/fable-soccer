@@ -100,7 +100,7 @@ input{font-family:var(--body);font-size:15px;padding:8px 10px;border-radius:6px;
     <button id="bAdmin" style="font-size:16px;padding:12px;border-color:var(--accent);color:var(--accent)">관리자 모드 (선생님용)</button>
   </div>
 </div>
-<div class="ov" id="lobby" hidden><div class="card" style="width:min(520px,100%)"><h2>대기실</h2><p class="sub">선생님이 시작을 누르면 모두 동시에 경기가 시작됩니다.</p><div class="names" id="lNames"></div><button id="bLeave">나가기</button></div></div>
+<div class="ov" id="lobby" hidden><div class="card" style="width:min(520px,100%)"><h2>대기실</h2><p class="sub">선생님이 시작을 누르면 모두 동시에 경기가 시작됩니다.</p><div class="names" id="lNames"></div><div class="row"><label>조작</label><div class="seg" id="lCtl"><button data-v="0">키보드</button><button data-v="1">터치 (화면 버튼)</button></div></div><button id="bLeave">나가기</button></div></div>
 <div class="ov" id="admin" hidden><div class="card">
   <h2>관리자 페이지</h2>
   <div class="row"><label>방식</label><div class="seg" id="aPvp"><button data-v="0" aria-pressed="true">각자 컴퓨터와 대결</button><button data-v="1">학생끼리 1대1 (자동 짝)</button></div></div>
@@ -260,8 +260,8 @@ function readInput(t){
   const l=hyp(x,z); if(l>1){x/=l;z/=l;}
   i.skillP=skill&&!i.skill; i.skill=skill; i.thruP=thru&&!i.thru; i.lobP=lob&&!i.lob; i.thru=thru; i.lob=lob; i.passP=pass&&!i.pass; i.passR=!pass&&i.pass; i.shootP=shoot&&!i.shoot; i.shootR=!shoot&&i.shoot; i.pass=pass; i.shoot=shoot; i.sprint=sprint; i.x=x; i.z=z;
 }
-if('ontouchstart' in window||navigator.maxTouchPoints>0){
-  document.body.classList.add('touch');
+{
+  if('ontouchstart' in window||navigator.maxTouchPoints>0) document.body.classList.add('touch');
   const st=$('stick'),kn=$('knob'); const mv=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-65)/50,z=(e.clientY-r.top-65)/50;const l=hyp(x,z);if(l>1){x/=l;z/=l;}touch.x=x;touch.z=z;kn.style.transform=`translate(${x*40}px,${z*40}px)`;};
   const up=()=>{touch.x=touch.z=0;kn.style.transform='';};
   st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);mv(e);}); st.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')mv(e);}); st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
@@ -699,6 +699,7 @@ function leaveClass(){ NET.inClass=false; if(NET.room) quiet(NET.room.presence({
 function adminEmit(topic,data){ if(!NET.room){$('aMsg').textContent=NO_ROOM;return Promise.resolve(false);} return NET.room.emit(topic,data).then(()=>true,e=>{ $('aMsg').textContent=e&&e.code==='not_permitted'?'관리자 비밀번호가 맞지 않아 시작할 수 없습니다. 주소 끝에 /admin 을 붙여 다시 열어 주세요.':'전송에 실패했습니다. 잠시 뒤 다시 눌러 주세요.'; return false; }); }
 $('bJoin').onclick=()=>{ const n=$('nick').value.trim().slice(0,12); if(!n){$('nick').focus();return;} NET.nick=n; NET.inClass=true; initAudio(); $('menu').hidden=true; $('lobby').hidden=false; NET.baseT=0; };
 $('bLeave').onclick=leaveClass;
+{ const set=v=>{document.body.classList.toggle('touch',!!v);for(const o of $('lCtl').children)o.setAttribute('aria-pressed',+o.dataset.v===+v);}; set(document.body.classList.contains('touch')); $('lCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.v);}); }
 $('bAdmin').onclick=()=>{ NET.adminOpen=true; if(NET.inClass) leaveClass(); $('menu').hidden=true; $('admin').hidden=false; if(!NET.room) $('aMsg').textContent=NO_ROOM; };
 $('aClose').onclick=()=>{ NET.adminOpen=false; $('admin').hidden=true; $('menu').hidden=false; };
 $('specB').onclick=adminBack;
