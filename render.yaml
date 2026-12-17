@@ -3,6 +3,7 @@ services:
     name: fable-soccer-3d
     runtime: node
     plan: free
+    region: singapore
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
