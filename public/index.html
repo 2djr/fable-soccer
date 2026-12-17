@@ -230,13 +230,13 @@ let AC=null,crowdG=null;
 function initAudio(){ if(AC) return; try{
   AC=new (window.AudioContext||window.webkitAudioContext)(); const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
-  const s=AC.createBufferSource(); s.buffer=b; s.loop=true; const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=700; f.Q.value=.5;
-  crowdG=AC.createGain(); crowdG.gain.value=.05; s.connect(f); f.connect(crowdG); crowdG.connect(AC.destination); s.start();
+  const s=AC.createBufferSource(); s.buffer=b; s.loop=true; const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=450; f.Q.value=.3;
+  crowdG=AC.createGain(); crowdG.gain.value=.012; s.connect(f); f.connect(crowdG); crowdG.connect(AC.destination); s.start();
 }catch(e){AC=null;} }
 function tone(type,f0,f1,dur,vol){ if(!AC) return; try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur);}catch(e){} }
-const sfx={kick:(v=1)=>tone('sine',170,45,.12,.5*v),whistle:(d=.3)=>tone('square',2300,2200,d,.07),
-  cheer(){ if(!AC) return; const t=AC.currentTime; crowdG.gain.cancelScheduledValues(t); crowdG.gain.setValueAtTime(.05,t); crowdG.gain.linearRampToValueAtTime(.35,t+.3); crowdG.gain.linearRampToValueAtTime(.05,t+4); }};
+const sfx={kick:(v=1)=>tone('sine',170,45,.12,.3*v),whistle:(d=.3)=>tone('sine',2100,2000,d,.05),
+  cheer(){ if(!AC) return; const t=AC.currentTime; crowdG.gain.cancelScheduledValues(t); crowdG.gain.setValueAtTime(.012,t); crowdG.gain.linearRampToValueAtTime(.12,t+.4); crowdG.gain.linearRampToValueAtTime(.012,t+3.5); }};
 
 /* ---------- input ---------- */
 const keys={};
