@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const PUB = path.join(__dirname, 'public'), ADMIN_KEY = process.env.ADMIN_KEY || '';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon' };
 const FAST = ['s', 'in']; // high-rate presence keys, sent only to the peers that use them
 const MAX_PEERS = 200, MAX_PRESENCE = 6000;
 

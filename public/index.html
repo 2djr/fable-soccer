@@ -70,6 +70,7 @@ input{font-family:var(--body);font-size:15px;padding:8px 10px;border-radius:6px;
 #spec{position:fixed;top:60px;left:16px;display:flex;gap:10px;align-items:center;background:rgba(16,21,28,.85);padding:6px 6px 6px 14px;border-radius:6px;font-weight:700}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="/menu.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -88,21 +89,87 @@ input{font-family:var(--body);font-size:15px;padding:8px 10px;border-radius:6px;
   </div>
 </div>
 <div class="ov" id="menu">
-  <div class="card">
-    <h1>페이블 <em>사커 3D</em></h1>
-    <p class="sub">선수를 직접 움직여 패스하고 슛을 넣는 11대11 축구 경기입니다.</p>
-    <div class="row"><label>모드</label><div class="seg" id="sMode"><button data-v="1" aria-pressed="true">1인 (컴퓨터와 대결)</button><button data-v="2">2인 (친구와 대결)</button></div></div>
+  <main>
+    <div class="brand"><i></i> 페이블 사커 3D</div>
+    <h1 aria-label="Fable Soccer">FABLE<br><em>SOCCER</em></h1>
+    <div class="row"><div class="seg" id="sMode"><button data-v="1" aria-pressed="true">1인 플레이</button><button data-v="2">2인 대전</button></div></div>
+    <button id="bStart">경기 시작 <span aria-hidden="true">❯❯</span></button>
+    <div id="matchInfo" aria-live="polite"></div>
+    <nav>
+      <button data-panel="panel0"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M8 4v6M16 14v6"/></svg>경기 설정</button>
+      <button data-panel="panel1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18L14 3h-4L3 21M7 12h10M5 17h14"/></svg>기술 연습</button>
+      <button data-panel="panel2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20v-2q0-5 7-5t7 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 3 0 7M18 14q4 1 4 6"/></svg>수업 · 팀 경기</button>
+      <button data-panel="panel3"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h1m4 0h1m4 0h1M6 12h1m4 0h1m4 0h1M8 15h8"/></svg>조작법</button>
+    </nav>
+  </main>
+  <section class="card" id="panel0" hidden>
+    <h2>경기 설정</h2>
     <div class="row" id="rDiff"><label>난이도</label><div class="seg" id="sDiff"><button data-v="0">쉬움</button><button data-v="1" aria-pressed="true">보통</button><button data-v="2">어려움</button></div></div>
     <div class="row"><label>포메이션</label><div class="seg" id="sForm"><button data-v="0" aria-pressed="true">4-4-2</button><button data-v="1">4-3-3</button><button data-v="2">3-5-2</button></div></div>
-    <div class="row"><label>경기 시간</label><div class="seg" id="sLen"><button data-v="90">전후반 1분 30초</button><button data-v="180" aria-pressed="true">3분</button><button data-v="300">5분</button></div></div>
-    <div class="row"><label>기술 연습</label><div class="seg"><button class="drill" data-d="shoot">슈팅 10개</button><button class="drill" data-d="pass">패스 45초</button><button class="drill" data-d="drib">드리블 돌파 5번</button></div></div>
-    <table id="keys"></table>
-    <button class="go" id="bStart">경기 시작</button>
-    <div class="row"><label for="nick">수업 모드</label><input id="nick" maxlength="12" placeholder="내 이름" autocomplete="off"><button id="bJoin" disabled>대기실 입장</button></div>
+    <div class="row"><label>전후반 각각</label><div class="seg" id="sLen"><button data-v="90">1분 30초</button><button data-v="180" aria-pressed="true">3분</button><button data-v="300">5분</button></div></div>
+    <button class="back">설정 완료</button>
+  </section>
+  <section class="card" id="panel1" hidden>
+    <h2>기술 연습</h2>
+    <div class="row"><div class="seg"><button class="drill" data-d="shoot">슈팅 10개</button><button class="drill" data-d="pass">패스 45초</button><button class="drill" data-d="drib">드리블 돌파 5번</button></div></div>
+    <button class="back">메인 메뉴로</button>
+  </section>
+  <section class="card" id="panel2" hidden>
+    <h2>수업 · 팀 경기</h2>
+    <div class="row"><label for="nick">선수 이름</label><input id="nick" maxlength="12" placeholder="내 이름" autocomplete="off"><button id="bJoin" disabled>대기실 입장</button></div>
     <p class="sub" id="netMsg" style="font-size:13px">수업 모드 연결 중입니다.</p>
-    <button id="bAdmin" style="font-size:16px;padding:12px;border-color:var(--accent);color:var(--accent)">관리자 모드 (선생님용)</button>
-  </div>
+    <button id="bAdmin" >선생님용 관리자 메뉴</button>
+    <button class="back">메인 메뉴로</button>
+  </section>
+  <section class="card" id="panel3" hidden>
+    <h2>조작법</h2>
+    <table id="keys"></table>
+    <button class="back">메인 메뉴로</button>
+  </section>
 </div>
+<script>
+{
+  const info=document.getElementById('matchInfo');
+  function updateSummary(){
+    const choice=id=>document.querySelector('#'+id+' [aria-pressed=true]').textContent;
+    const opponent=document.getElementById('rDiff').hidden?'2인 대전':'AI '+choice('sDiff');
+    info.textContent=[opponent,choice('sForm'),'전후반 각 '+choice('sLen')].join('   /   ');
+  }
+  document.querySelectorAll('#menu .seg').forEach(group=>{
+    new MutationObserver(updateSummary).observe(group,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+  });
+  updateSummary();
+  for(const button of document.querySelectorAll('#sForm button')){
+    const lines=button.textContent.split('-').reverse().concat(1);
+    let pitch='<rect x="2" y="2" width="96" height="76"/><path d="M2 40H98 M32 2v10h36V2 M32 78V68h36v10"/><circle cx="50" cy="40" r="10"/>';
+    lines.forEach((count,row)=>{
+      for(let i=0;i<count;i++){
+        pitch+='<circle fill="currentColor" stroke="none" cx="'+(100*(i+.5)/count)+'" cy="'+(12+row*19)+'" r="3.5"/>';
+      }
+    });
+    button.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 100 80" aria-hidden="true">'+pitch+'</svg>');
+  }
+  const home=document.querySelector('#menu main');
+  document.querySelectorAll('[data-panel]').forEach(button=>{
+    const panel=document.getElementById(button.dataset.panel);
+    const back=panel.querySelector('.back');
+    button.onclick=()=>{
+      home.hidden=true;
+      panel.hidden=false;
+      back.focus({preventScroll:true});
+      panel.scrollTop=0;
+    };
+    back.onclick=()=>{
+      panel.hidden=true;
+      home.hidden=false;
+      button.focus();
+    };
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape') document.querySelector('#menu:not([hidden]) section:not([hidden]) .back')?.click();
+  });
+}
+</script>
 <div class="ov" id="lobby" hidden><div class="card" style="width:min(520px,100%)"><h2>대기실</h2><p class="sub">선생님이 시작을 누르면 모두 동시에 경기가 시작됩니다.</p><div class="names" id="lNames"></div><p class="sub" style="font-size:14px;margin:10px 0 4px">팀 경기: 선생님 없이 친구들과 방을 만들고 방 코드를 알려 주면, 코드를 입력한 친구들과 블루·레드로 편을 나눠 겨룹니다. 한쪽 팀에만 모이면 컴퓨터가 상대합니다. 한 방에 8명, 한 팀에 4명까지.</p><div id="tpList" style="font-size:15px"></div><p class="sub" id="tpMsg" style="font-size:13px;margin:2px 0"></p><div class="row"><button id="tpNew">팀 경기방 만들기</button><input id="tpCode" inputmode="numeric" maxlength="4" placeholder="방 코드" autocomplete="off" style="width:110px"><button id="tpJoin">코드로 들어가기</button><button id="tpB" hidden>블루 팀으로</button><button id="tpR" hidden>레드 팀으로</button><button class="go" id="tpGo" hidden>경기 시작</button><button id="tpOut" hidden>방 나가기</button></div><div class="row"><label for="myNo">등번호</label><input id="myNo" type="number" min="1" max="99" placeholder="1~99" style="width:90px"><span class="sub" style="font-size:13px">경기 중 내 선수 위 이름표에 같이 보입니다.</span></div><p class="sub" style="font-size:14px;margin:6px 0 0">순위표 (지금 접속한 친구들, 기록은 각자 기기에 저장됩니다)</p><table id="lRank"></table><div class="row"><label>기술 연습</label><div class="seg"><button class="drill" data-d="shoot">슈팅</button><button class="drill" data-d="pass">패스</button><button class="drill" data-d="drib">드리블</button></div></div><div class="row"><label>조작</label><div class="seg" id="lCtl"><button data-v="0">키보드</button><button data-v="1">터치 (화면 버튼)</button></div></div><button id="bLeave">나가기</button></div></div>
 <div class="ov" id="admin" hidden><div class="card">
   <h2>관리자 페이지</h2>
@@ -275,7 +342,7 @@ function readInput(t){
 }
 {
   if('ontouchstart' in window||navigator.maxTouchPoints>0) document.body.classList.add('touch');
-  const st=$('stick'),kn=$('knob'); const mv=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-65)/50,z=(e.clientY-r.top-65)/50;const l=hyp(x,z);if(l>1){x/=l;z/=l;}touch.x=x;touch.z=z;kn.style.transform=`translate(${x*40}px,${z*40}px)`;};
+  const st=$('stick'),kn=$('knob'); const mv=e=>{const r=st.getBoundingClientRect();let x=(130*(e.clientX-r.left)/r.width-65)/50,z=(130*(e.clientY-r.top)/r.height-65)/50;const l=hyp(x,z);if(l>1){x/=l;z/=l;}touch.x=x;touch.z=z;kn.style.transform=`translate(${x*40}px,${z*40}px)`;};
   const up=()=>{touch.x=touch.z=0;kn.style.transform='';};
   st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);mv(e);}); st.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')mv(e);}); st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
   for(const [id,k] of [['tPass','pass'],['tShoot','shoot'],['tRun','sprint'],['tThru','thru'],['tLob','lob'],['tSkill','skill']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();touch[k]=true;});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{touch[k]=false;});}
