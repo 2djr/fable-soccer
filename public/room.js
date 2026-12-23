@@ -21,10 +21,17 @@
       else if (m.t === 'e') (subs[m.topic] || []).forEach(f => f({ topic: m.topic, data: m.data, peer: m.id, sameTab: m.id === me }));
       else if (m.t === 'auth') { if (!m.ok) key = null; authDone(m.ok); }
       else if (m.t === 'r' && waiting[m.n]) { waiting[m.n][m.ok ? 0 : 1]({ code: 'not_permitted' }); delete waiting[m.n]; } };
-    ws.onclose = () => { deadCb.forEach(f => f()); setTimeout(connect, 2000); };
+    ws.onclose = () => { deadCb.forEach(f => f()); if (!asleep) setTimeout(connect, 2000); };
   }
+  // a tab left in the background for 5 minutes drops its connection so the free server can go to sleep
+  let asleep = false, napT = 0;
+  document.addEventListener('visibilitychange', () => { clearTimeout(napT);
+    if (document.hidden) napT = setTimeout(() => { asleep = true; if (ws) ws.close(); }, 300000);
+    else if (asleep) { asleep = false; connect(); } });
   const room = {
-    presence: p => { merge(mine, p); if (me) peers[me] = mine; tx({ t: 'p', v: p }); fire(); return Promise.resolve(); },
+    // send only the keys that changed: the game re-sends its whole status every second
+    presence: p => { const d = {}; let n = 0; for (const k in p) if (JSON.stringify(p[k]) !== JSON.stringify(k in mine ? mine[k] : null)) { d[k] = p[k]; n++; }
+      if (n) { merge(mine, d); if (me) peers[me] = mine; tx({ t: 'p', v: d }); fire(); } return Promise.resolve(); },
     emit: (topic, data) => new Promise((ok, no) => { if (!ws || ws.readyState !== 1) return no({ code: 'offline' }); waiting[++seq] = [ok, no]; tx({ t: 'e', n: seq, topic, data }); }),
     on: (t, f, dead) => { (subs[t] = subs[t] || []).push(f); if (dead) deadCb.push(dead); },
     peers: snapshot, onPeers: f => { peerSubs.push(f); setTimeout(fire, 0); }

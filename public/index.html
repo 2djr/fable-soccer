@@ -894,7 +894,7 @@ function netTick(dt){ if(!NET.room||!NET.inClass) return;
   if(NET.role==='host'){ const o=NET.room.peers().find(p=>p.peer===NET.opp), op=o&&o.presence; NET.oppPg=op?op.pg:null; pingTick(op&&op.pe); }
   NET.baseT-=dt; if(NET.baseT<=0){NET.baseT=1;pushState();}
   NET.snapT-=dt;
-  if((NET.watched||NET.role==='host')&&G.state!=='menu'&&G.state!=='guest'){ if(NET.snapT<=0){NET.snapT=NET.role==='host'?.03:.08;NET.hadS=true;quiet(NET.room.presence({s:snap()}));} }
+  if((NET.watched||NET.role==='host')&&G.state!=='menu'&&G.state!=='guest'){ if(NET.snapT<=0){NET.snapT=NET.role==='host'?.05:.08;NET.hadS=true;quiet(NET.room.presence({s:snap()}));} }
   else if(NET.hadS){NET.hadS=false;quiet(NET.room.presence({s:null}));} }
 // round trip to the opponent and back: I publish a counter, they echo it
 function pingTick(pe){ const now=performance.now(); if(NET.pgAt&&pe===NET.pgV){NET.ping=Math.round(now-NET.pgAt);NET.pgAt=0;}

@@ -1,5 +1,5 @@
 // Static file server + one shared classroom room over WebSocket.
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 const PUB = path.join(__dirname, 'public'), ADMIN_KEY = process.env.ADMIN_KEY || '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -14,8 +14,12 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (e, data) => {
     if (e) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(data);
+    // ETag lets a repeat visit answer 304 with no body; text is gzipped. Both cut outbound bandwidth.
+    const etag = '"' + crypto.createHash('sha1').update(data).digest('base64') + '"', ext = path.extname(file);
+    const head = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: etag, Vary: 'Accept-Encoding' };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+    if (ext !== '.webp' && ext !== '.png' && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { head['Content-Encoding'] = 'gzip'; data = zlib.gzipSync(data); }
+    res.writeHead(200, head); res.end(data);
   });
 });
 
