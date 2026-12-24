@@ -1,7 +1,7 @@
 // Runs the built _site/server.js through neon-loader.mjs with a stand-in for Neon's WebSocket bridge, and checks the room works.
 // `node test.js serve` keeps it running on port 4000.
 const http = require('http'), fs = require('fs'), assert = require('assert'), { WebSocketServer, WebSocket } = require('ws');
-process.env.ADMIN_KEY = 'k';
+process.env.ADMIN_KEY = 'k'; process.env.MAX_PEERS = process.argv[2] ? '12' : '2'; process.env.OPEN_FROM = '2020-01-01'; process.env.OPEN_TO = new Date(Date.now() + (process.argv[2] ? 3600e3 : 4000)).toISOString();
 const realFetch = fetch; globalThis.fetch = (u, o) => String(u).endsWith('/fable-soccer/server.js') ? Promise.resolve(new Response(fs.readFileSync('_site/server.js'))) : realFetch(u, o);
 const wss = new WebSocketServer({ noServer: true }); let raw;
 globalThis[Symbol.for('neon.websocket.bridge')] = { upgrade() {
@@ -25,6 +25,9 @@ globalThis[Symbol.for('neon.websocket.bridge')] = { upgrade() {
   b.tx({ t: 'e', n: 1, topic: 'start' }); await wait(() => b.got.find(m => m.t === 'r' && !m.ok)); // not admin
   a.tx({ t: 'auth', key: 'k' }); await wait(() => a.got.find(m => m.t === 'auth' && m.ok));
   a.tx({ t: 'e', n: 2, topic: 'start' }); await wait(() => b.got.find(m => m.t === 'e' && m.topic === 'start'));
+  assert.equal(await new Promise(r => new WebSocket(a.w.url).on('close', r)), 1013); // full
   b.w.close(); await wait(() => a.got.find(m => m.t === 'x' && m.id === b.id));
+  await new Promise(r => a.w.on('close', r)); // closing time ends open connections
+  assert.equal((await app.fetch({ url: 'http://x/ws', headers: new Map([['upgrade', 'websocket']]) })).status, 403); // and refuses new ones
   console.log('ok'); process.exit();
 })();
