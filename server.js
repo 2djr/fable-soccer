@@ -4,7 +4,7 @@ const { WebSocketServer } = require('ws');
 const PUB = path.join(__dirname, 'public'), ADMIN_KEY = process.env.ADMIN_KEY || '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon' };
 const FAST = ['s', 'in']; // high-rate presence keys, sent only to the peers that use them
-const MAX_PEERS = 200, MAX_PRESENCE = 6000;
+const MAX_PEERS = +process.env.MAX_PEERS || 200, MAX_PRESENCE = 6000;
 
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
@@ -61,4 +61,5 @@ wss.on('connection', ws => {
 });
 setInterval(() => { for (const p of peers.values()) { if (!p.ws.alive) p.ws.terminate(); else { p.ws.alive = false; p.ws.ping(); } } }, 30000);
 
-server.listen(process.env.PORT || 3000, () => console.log('listening', server.address().port, ADMIN_KEY ? '' : '(ADMIN_KEY is not set: admin page is disabled)'));
+module.exports = wss;
+if (require.main === module) server.listen(process.env.PORT || 3000, () => console.log('listening', server.address().port, ADMIN_KEY ? '' : '(ADMIN_KEY is not set: admin page is disabled)'));

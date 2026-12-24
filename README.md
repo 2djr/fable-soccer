@@ -1,6 +1,13 @@
-# 페이블 사커 3D (Render 배포용)
+# 페이블 사커 3D
 
 브라우저에서 하는 3D 축구 게임과 수업용 대기실 서버입니다.
+
+## 어디서 도나
+- 화면과 그림: GitHub Pages, https://2djr.github.io/fable-soccer/ (선생님은 뒤에 `admin`). main에 합치면 `.github/workflows/pages.yml` 이 올립니다. 저장소 Settings > Pages 의 Source 는 GitHub Actions 여야 합니다.
+- 대기실 서버: Neon Functions 의 `soccer` 함수(`neon.js`). 배포한 파일은 `neon-loader.mjs` 하나이고, 켜질 때 Pages 의 `server.js` 를 내려받아 돕니다. 관리자 비밀번호는 함수의 비밀 값 `ADMIN_KEY` 입니다. 아무도 접속하지 않아 꺼졌다가 다시 켜질 때 새 서버 코드가 적용됩니다.
+- 여는 시간: 함수의 설정 값 `OPEN_FROM`, `OPEN_TO` 사이에만 접속됩니다. 지금은 2026-12-28 하루(한국 시간)이고, 최대 인원은 `MAX_PEERS` 12명입니다. 다른 날 열려면 이 값을 바꿉니다. 혼자 하는 경기는 늘 됩니다.
+- 한도(무료): Neon 프로젝트마다 한 달 전송 5GB, 계산 10시간, 대기 400시간. 동시 접속 약 100개는 Neon 계정 전체가 함께 씁니다.
+- 확인: `npm test`
 
 ## Render에 올리기
 1. 이 폴더의 파일을 GitHub 저장소에 올립니다. (`node_modules` 는 올리지 않습니다.)
