@@ -1,7 +1,7 @@
-@font-face{font-family:Anton;src:url(/anton.ttf);font-display:swap}
+@font-face{font-family:Anton;src:url(anton.ttf);font-display:swap}
 #menu{
   --accent:#ceff26;
-  background:#061325 url(/volley.webp) center top/cover no-repeat;
+  background:#061325 url(volley.webp) center top/cover no-repeat;
   justify-content:flex-start;
   padding:4vh 6vw;
   touch-action:pan-y;
@@ -25,7 +25,7 @@
 #menu .card{background:#071529f5;margin:auto;touch-action:pan-y;--panel:#071529}
 #menu .back{background:var(--accent);color:#071529;padding:12px}
 @media(max-aspect-ratio: 3/2){
-  #menu{background-size:auto 84%;background-position:55% top;background-image:linear-gradient(transparent 70%,#061325),url(/volley.webp)}
+  #menu{background-size:auto 84%;background-position:55% top;background-image:linear-gradient(transparent 70%,#061325),url(volley.webp)}
 }
 @media(max-aspect-ratio: 6/5), (max-width:650px) and (orientation:portrait){
   #menu{background-size:auto min(53%,108vw);background-position:71% top;padding:2vh 5vw}

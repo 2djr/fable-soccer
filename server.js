@@ -61,4 +61,5 @@ wss.on('connection', ws => {
 });
 setInterval(() => { for (const p of peers.values()) { if (!p.ws.alive) p.ws.terminate(); else { p.ws.alive = false; p.ws.ping(); } } }, 30000);
 
-server.listen(process.env.PORT || 3000, () => console.log('listening', server.address().port, ADMIN_KEY ? '' : '(ADMIN_KEY is not set: admin page is disabled)'));
+module.exports = wss;
+if (require.main === module) server.listen(process.env.PORT || 3000, () => console.log('listening', server.address().port, ADMIN_KEY ? '' : '(ADMIN_KEY is not set: admin page is disabled)'));

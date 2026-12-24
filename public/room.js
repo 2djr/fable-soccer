@@ -1,7 +1,9 @@
 // Classroom room over this server's WebSocket, shaped like the room API the game already uses.
 (() => {
   if (window.claude) return;
-  const isAdminPage = location.pathname.replace(/\/$/, '') === '/admin';
+  const isAdminPage = /\/admin\/?$/.test(location.pathname);
+  // the page is on GitHub Pages and the room server on Neon (neon.js); anywhere else, the server that sent the page is the room server
+  const SERVER = location.hostname === '2djr.github.io' ? 'wss://NEON_HOST' : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
   const peers = {}, subs = {}, peerSubs = [], waiting = {};
   let ws = null, me = null, mine = {}, seq = 0, key = null, authDone, deadCb = [];
   const authed = new Promise(r => { authDone = r; });
@@ -10,13 +12,14 @@
   const tx = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
   const merge = (o, v) => { for (const k in v) { if (v[k] === null) delete o[k]; else o[k] = v[k]; } };
   function connect() {
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws = new WebSocket(SERVER + '/ws');
     ws.onmessage = e => { const m = JSON.parse(e.data);
       if (m.t === 'init') { for (const k in peers) delete peers[k]; me = m.id; for (const [k, v] of m.peers) peers[k] = v; peers[me] = mine;
         if (Object.keys(mine).length) tx({ t: 'p', v: mine });
         if (isAdminPage) { if (key === null) key = prompt('관리자 비밀번호를 입력하세요') || ''; tx({ t: 'auth', key }); } else authDone(false);
         fire(); }
       else if (m.t === 'p') { if (m.id !== me) { merge(peers[m.id] = peers[m.id] || {}, m.v); fire(); } }
+      else if (m.t === 'ping') tx({ t: 'pong' });
       else if (m.t === 'x') { delete peers[m.id]; fire(); }
       else if (m.t === 'e') (subs[m.topic] || []).forEach(f => f({ topic: m.topic, data: m.data, peer: m.id, sameTab: m.id === me }));
       else if (m.t === 'auth') { if (!m.ok) key = null; authDone(m.ok); }
