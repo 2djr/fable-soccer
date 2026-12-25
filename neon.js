@@ -9,7 +9,7 @@ module.exports = async req => {
   if (!(Date.now() >= FROM && Date.now() < TO)) return new Response('closed', { status: 403 });
   const { socket, response } = upgradeWebSocket(req);
   // the parts of a `ws` socket that server.js uses; a Neon socket has no ping frame, so ping is a message room.js answers
-  const ws = Object.assign(new EventEmitter(), { send: s => socket.send(s), close: (c, r) => socket.close(c, r), terminate: () => { socket.close(); ws.emit('close'); }, ping: () => { if (socket.readyState === 1) socket.send('{"t":"ping"}'); } });
+  const ws = Object.assign(new EventEmitter(), { send: s => socket.send(s), close: () => socket.close(), /* a standard WebSocket throws on code 1013, which would stop the server for everyone */ terminate: () => { socket.close(); ws.emit('close'); }, ping: () => { if (socket.readyState === 1) socket.send('{"t":"ping"}'); } });
   Object.defineProperties(ws, { readyState: { get: () => socket.readyState }, bufferedAmount: { get: () => socket.bufferedAmount } });
   const bye = setTimeout(() => socket.close(), Math.min(TO - Date.now(), 2 ** 31 - 1));
   socket.onopen = () => wss.emit('connection', ws);
