@@ -108,6 +108,8 @@ kbd{background:#273d60;color:white;display:inline-block;margin:2px;border:1px so
   #top button,#top #ping{font-size:11px!important;padding:5px!important;min-height:32px}
   .touch #radar{top:82px;left:auto;right:6px;transform:none;width:108px;height:auto}
   .touch #cm{top:158px}
+  #spec{top:auto;bottom:10px;left:6px;max-width:calc(100vw - 12px);font-size:14px}
+  .spec #radar{top:82px;bottom:auto;left:auto;right:6px;transform:none;width:108px;height:auto}
   #stick{left:6px;transform:scale(.74);transform-origin:left bottom}
   #touch .tb{zoom:.84}
 }
