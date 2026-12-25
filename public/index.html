@@ -66,7 +66,9 @@ th{opacity:.7;font-weight:400}
 input{font-family:var(--body);font-size:15px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;color:#111;width:130px}
 .names{display:flex;flex-wrap:wrap;gap:8px;min-height:40px}
 .names span{background:rgba(255,255,255,.12);border-radius:20px;padding:5px 12px;font-size:15px}
-#spec{position:fixed;top:60px;left:16px;display:flex;gap:10px;align-items:center;background:rgba(16,21,28,.85);padding:6px 6px 6px 14px;border-radius:6px;font-weight:700}
+#spec{position:fixed;top:60px;left:16px;display:flex;gap:10px;align-items:center;background:rgba(16,21,28,.85);padding:6px 6px 6px 14px;border-radius:6px;font-weight:700;flex-wrap:wrap;max-width:calc(100vw - 32px)}
+#specL{display:flex;gap:6px;flex-wrap:wrap} #specL button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.spec #touch,.spec #bPause{display:none} .spec #score .a,.spec #score .b{max-width:26vw;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="menu.css">
@@ -115,6 +117,7 @@ input{font-family:var(--body);font-size:15px;padding:8px 10px;border-radius:6px;
   <section class="card" id="panel2" hidden>
     <h2>수업 · 팀 경기</h2>
     <div class="row"><label for="nick">선수 이름</label><input id="nick" maxlength="12" placeholder="내 이름" autocomplete="off"><button id="bJoin" disabled>대기실 입장</button></div>
+    <button id="bWatch" disabled>경기 관전하기 (이름 없이)</button>
     <p class="sub" id="netMsg" style="font-size:13px">수업 모드 연결 중입니다.</p>
     <button id="bAdmin" >선생님용 관리자 메뉴</button>
     <button class="back">메인 메뉴로</button>
@@ -168,7 +171,7 @@ input{font-family:var(--body);font-size:15px;padding:8px 10px;border-radius:6px;
   });
 }
 </script>
-<div class="ov" id="lobby" hidden><div class="card" style="width:min(520px,100%)"><h2>대기실</h2><p class="sub">선생님이 시작을 누르면 모두 동시에 경기가 시작됩니다.</p><div class="names" id="lNames"></div><p class="sub" style="font-size:14px;margin:10px 0 4px">팀 경기: 선생님 없이 친구들과 방을 만들고 방 코드를 알려 주면, 코드를 입력한 친구들과 블루·레드로 편을 나눠 겨룹니다. 한쪽 팀에만 모이면 컴퓨터가 상대합니다. 한 방에 8명, 한 팀에 4명까지.</p><div id="tpList" style="font-size:15px"></div><p class="sub" id="tpMsg" style="font-size:13px;margin:2px 0"></p><div class="row"><button id="tpNew">팀 경기방 만들기</button><input id="tpCode" inputmode="numeric" maxlength="4" placeholder="방 코드" autocomplete="off" style="width:110px"><button id="tpJoin">코드로 들어가기</button><button id="tpB" hidden>블루 팀으로</button><button id="tpR" hidden>레드 팀으로</button><button class="go" id="tpGo" hidden>경기 시작</button><button id="tpOut" hidden>방 나가기</button></div><div class="row"><label for="myNo">등번호</label><input id="myNo" type="number" min="1" max="99" placeholder="1~99" style="width:90px"><span class="sub" style="font-size:13px">경기 중 내 선수 위 이름표에 같이 보입니다.</span></div><p class="sub" style="font-size:14px;margin:6px 0 0">순위표 (지금 접속한 친구들, 기록은 각자 기기에 저장됩니다)</p><table id="lRank"></table><div class="row"><label>기술 연습</label><div class="seg"><button class="drill" data-d="shoot">슈팅</button><button class="drill" data-d="pass">패스</button><button class="drill" data-d="drib">드리블</button></div></div><div class="row"><label>조작</label><div class="seg" id="lCtl"><button data-v="0">키보드</button><button data-v="1">터치 (화면 버튼)</button></div></div><button id="bLeave">나가기</button></div></div>
+<div class="ov" id="lobby" hidden><div class="card" style="width:min(520px,100%)"><h2>대기실</h2><p class="sub">선생님이 시작을 누르면 모두 동시에 경기가 시작됩니다.</p><div class="names" id="lNames"></div><p class="sub" style="font-size:14px;margin:10px 0 4px">팀 경기: 선생님 없이 친구들과 방을 만들고 방 코드를 알려 주면, 코드를 입력한 친구들과 블루·레드로 편을 나눠 겨룹니다. 한쪽 팀에만 모이면 컴퓨터가 상대합니다. 한 방에 8명, 한 팀에 4명까지.</p><div id="tpList" style="font-size:15px"></div><p class="sub" id="tpMsg" style="font-size:13px;margin:2px 0"></p><div class="row"><button id="tpNew">팀 경기방 만들기</button><input id="tpCode" inputmode="numeric" maxlength="4" placeholder="방 코드" autocomplete="off" style="width:110px"><button id="tpJoin">코드로 들어가기</button><button id="tpB" hidden>블루 팀으로</button><button id="tpR" hidden>레드 팀으로</button><button class="go" id="tpGo" hidden>경기 시작</button><button id="tpOut" hidden>방 나가기</button></div><div class="row"><label for="myNo">등번호</label><input id="myNo" type="number" min="1" max="99" placeholder="1~99" style="width:90px"><span class="sub" style="font-size:13px">경기 중 내 선수 위 이름표에 같이 보입니다.</span></div><p class="sub" style="font-size:14px;margin:6px 0 0">순위표 (지금 접속한 친구들, 기록은 각자 기기에 저장됩니다)</p><table id="lRank"></table><div class="row"><label>기술 연습</label><div class="seg"><button class="drill" data-d="shoot">슈팅</button><button class="drill" data-d="pass">패스</button><button class="drill" data-d="drib">드리블</button></div></div><div class="row"><label>조작</label><div class="seg" id="lCtl"><button data-v="0">키보드</button><button data-v="1">터치 (화면 버튼)</button></div></div><button id="lWatch">경기 관전하기</button><button id="bLeave">나가기</button></div></div>
 <div class="ov" id="admin" hidden><div class="card">
   <h2>관리자 페이지</h2>
   <div class="row"><label>방식</label><div class="seg" id="aPvp"><button data-v="0" aria-pressed="true">각자 컴퓨터와 대결</button><button data-v="1">학생끼리 1대1 (자동 짝)</button></div></div>
@@ -181,7 +184,7 @@ input{font-family:var(--body);font-size:15px;padding:8px 10px;border-radius:6px;
   <p class="sub" style="font-size:14px;margin:0">학생이 만든 팀 경기방</p><div id="aRooms" style="font-size:14px"></div>
   <p class="sub" style="font-size:14px;margin:0">순위표</p><table id="aRank"></table>
 </div></div>
-<div id="spec" hidden><span id="specN"></span><button id="specB">학생 목록으로</button></div>
+<div id="spec" hidden><span id="specN" aria-live="polite"></span><div id="specL"></div><button id="specB">나가기</button></div>
 <div class="ov" id="pause" hidden><div class="card" style="width:min(360px,100%);text-align:center"><h2>일시정지</h2><button class="go" id="bResume">계속하기</button><button id="bSub0"></button><button id="bSub1"></button><button id="bQuit">메뉴로 나가기</button></div></div>
 <div class="ov" id="end" hidden><div class="card" style="width:min(420px,100%);text-align:center"><h2 id="endT">경기 종료</h2><p class="sub" id="endS" style="font-size:22px"></p><p class="sub" id="endX" style="font-size:14px"></p><button class="go" id="bAgain">다시 하기</button><button id="bMenu">메뉴로</button></div></div>
 
@@ -831,7 +834,7 @@ function replayUpdate(dt){ // slow-motion playback of the recorded frames before
 }
 const cam={x:0,z:0}, v3=new THREE.Vector3();
 const tagEls=[]; for(let i=0;i<8;i++){const e=document.createElement('div');e.className='tag';$('tags').appendChild(e);tagEls.push(e);}
-function tagList(){ if(!NET.role||G.state==='menu'||G.state==='fulltime') return []; if(NET.role==='guest') return NET.tags||[];
+function tagList(){ if(G.state==='spectate') return NET.tags||[]; if(!NET.role||G.state==='menu'||G.state==='fulltime') return []; if(NET.role==='guest') return NET.tags||[];
   if(G.mode===4&&NET.seatOf) return NET.coop.map((q,k)=>{const m=NET.seatOf[k];return m&&!m.gone&&m.ctrl?[m.ctrl,q[0]]:null;}).filter(Boolean);
   return teams[1].ctrl?[[teams[1].ctrl,NET.opp]]:[]; }
 function drawTags(){ const l=tagList(); tagEls.forEach((e,i)=>{ const q=l[i], nm=q&&NET.nicks&&NET.nicks[q[1]]; if(!nm){e.style.display='none';return;} const p=q[0]; v3.set(p.x,3.5,p.z).project(camera);
@@ -913,11 +916,28 @@ function guestInput(){
   const sig=v.join();
   if(sig!==NET.inSig){NET.inSig=sig;quiet(NET.room.presence({in:v}));}
 }
+// matches being played now: id = the peer that simulates it, m = [[peer, side, nick]]
+function matches(peers){ const nk=p=>String(p&&p.presence&&p.presence.nick||'').slice(0,12), by=id=>peers.find(p=>p.peer===id);
+  return peers.filter(p=>p.presence&&p.presence.nick&&(p.presence.st==='play'||p.presence.st==='done')&&!p.presence.hp).map(p=>{ const q=p.presence, go=q.tr===p.peer&&q.go, m=[[p.peer,go&&go.hs?1:0,nk(p)]];
+    if(go) (Array.isArray(go.m)?go.m:[]).forEach(e=>{ if(Array.isArray(e)) m.push([e[0],e[1]?1:0,nk(by(e[0]))]); }); else { const o=peers.find(o=>o.presence&&o.presence.hp===p.peer); if(o) m.push([o.peer,1,nk(o)]); }
+    return {id:p.peer,live:q.st==='play',go,m,n:[0,1].map(k=>m.filter(e=>e[1]===k&&e[2]).map(e=>e[2]).join(', ')||'컴퓨터')}; }); }
+function scoreNames(n){ ['.a','.b'].forEach((c,i)=>{ const e=document.querySelector('#score '+c); if(e.textContent!==n[i]) e.textContent=n[i]; }); }
+// who to show: the chosen person's match; when it is over (or nothing is chosen) the next match between people starts by itself
+function specPick(peers,dt){
+  const all=matches(peers), live=all.filter(m=>m.live); let c=peers.find(p=>p.peer===NET.watch); const h=c&&c.presence&&c.presence.hp; if(typeof h==='string') c=peers.find(p=>p.peer===h)||c;
+  let m=c&&all.find(m=>m.id===c.peer);
+  if(m&&m.live){NET.specWas=true;NET.specT=0;}
+  else if(!c||NET.specWas){ NET.specT+=dt; const x=live.find(m=>m.m.length>1); if(x&&(!NET.specWas||NET.specT>6)){ setWatch(x.id); m=x; c=peers.find(p=>p.peer===x.id); } }
+  const sig=JSON.stringify([live.map(m=>[m.id,m.n]),c&&c.peer]);
+  if(sig!==NET.specSig){ NET.specSig=sig; const el=$('specL'); el.textContent=''; for(const x of live){ const b=document.createElement('button'); b.textContent=x.n.join(' : '); b.setAttribute('aria-pressed',!!c&&x.id===c.peer); b.onclick=()=>setWatch(x.id); el.appendChild(b); } }
+  const tx=m?(m.live?'관전 중':'경기 종료'):live.length?'볼 경기를 고르세요':c&&!NET.specWas&&c.presence&&c.presence.nick?String(c.presence.nick).slice(0,12)+' 대기 중':'진행 중인 경기가 없습니다. 시작되면 자동으로 보여 드립니다.';
+  if($('specN').textContent!==tx) $('specN').textContent=tx;
+  if((c&&c.peer)!==NET.specKey){ NET.specKey=c&&c.peer; NET.specNew=true; }
+  NET.specM=m; scoreNames(m?m.n:['블루','레드']);
+  return m&&c; }
 function specUpdate(dt,guest){
-  const peers=NET.room?NET.room.peers():[]; let pr=peers.find(p=>p.peer===(guest?NET.opp:NET.watch));
-  if(!pr){ if(guest){banner('상대가 나갔습니다',false,2.5);toMenu();pushState();} else adminBack(); return; }
-  if(!guest){ $('specN').textContent='관전 중: '+String(pr.presence&&pr.presence.nick||'학생').slice(0,12);
-    const hp=pr.presence&&pr.presence.hp, h=typeof hp==='string'&&peers.find(p=>p.peer===hp); if(h) pr=h; }
+  const peers=NET.room?NET.room.peers():[]; let pr=guest?peers.find(p=>p.peer===NET.opp):specPick(peers,dt);
+  if(!pr){ if(guest){banner('상대가 나갔습니다',false,2.5);toMenu();pushState();} else { NET.tags=[]; G.score=[0,0]; G.clock=0; G.half=1; G.pk=null; G.repView=false; for(const t of teams) t.human=false; for(const p of all) setDes(p,0,0,dt); hud(); } return; }
   let s=pr.presence&&pr.presence.s; if(guest&&s&&s.id!==NET.lastStart) s=null;
   if(!s||!Array.isArray(s.p)||s.p.length<44||!Array.isArray(s.b)||!Array.isArray(s.sc)||dt<=0){ for(const p of all) setDes(p,0,0,dt); return; }
   const k=Math.min(1,dt*(guest?26:14)), num=v=>+v/10||0;
@@ -925,7 +945,8 @@ function specUpdate(dt,guest){
     p.vx=far?0:(nx-p.x)/dt; p.vz=far?0:(nz-p.z)/dt; p.x=nx; p.z=nz; p.slide=0; p.kick=0; p.charge=p.pcharge=0; });
   const bx=clamp(num(s.b[0]),-60,60), by=clamp(num(s.b[1]),0,40), bz=clamp(num(s.b[2]),-40,40);
   ball.owner=null; ball.vx=(bx-ball.x)*k/dt; ball.vz=(bz-ball.z)*k/dt; ball.x+=(bx-ball.x)*k; ball.y+=(by-ball.y)*k; ball.z+=(bz-ball.z)*k;
-  const sc=[s.sc[0]|0,s.sc[1]|0], goalNow=guest&&sc[0]+sc[1]>G.score[0]+G.score[1];
+  const sc=[s.sc[0]|0,s.sc[1]|0], first=!guest&&NET.specNew, goalNow=!first&&sc[0]+sc[1]>G.score[0]+G.score[1];
+  if(first){NET.specNew=false;NET.bseq=null;NET.pst=s.st;}
   G.score=sc; G.half=clamp(s.h|0,1,4); G.halfLen=clamp(+s.len||180,30,600); G.clock=clamp(+s.ck||0,0,G.halfLen); G.repView=s.st==='replay';
   if(Array.isArray(s.cm)&&s.cm[1]!==NET.cmSeq){ NET.cmSeq=s.cm[1]; if(typeof s.cm[0]==='string'&&s.cm[0]) showCm(s.cm[0].slice(0,60)); }
   G.pk=Array.isArray(s.pk)?[s.pk[0]|0,s.pk[1]|0]:null;
@@ -934,16 +955,20 @@ function specUpdate(dt,guest){
   teams[1].human=c1>=0&&s.c1!==undefined; teams[1].ctrl=teams[1].human?teams[1].players[clamp(c1,0,10)]:null; if(teams[1].ctrl) teams[1].ctrl.charge=clamp(+ch[1]/100||0,0,1);
   if(Array.isArray(s.sta)) teams.forEach((t,i)=>{if(t.ctrl)t.ctrl.sta=clamp(+s.sta[i]/100||0,0,1);});
   { const h=guest&&NET.seat&&Array.isArray(s.hc)&&s.hc[NET.seat-1]; if(Array.isArray(h)){ const t=teams[h[0]?1:0], p=t.players[clamp(h[1]|0,0,10)]; t.human=true; t.ctrl=p; p.sta=clamp(+h[2]/100||0,0,1); p.charge=clamp(+h[3]/100||0,0,1); NET.myGoals=h[4]|0; } else if(guest&&Array.isArray(s.tg)) NET.myGoals=s.tg[1]|0;
+    if(!guest){ const M=NET.specM, go=M.go, tg=[]; // name tags over every human
+      if(!go) M.m.forEach(e=>{ const t=teams[e[1]]; if(t.ctrl) tg.push([t.ctrl,e[0]]); });
+      else { const t=teams[M.m[0][1]]; if(t.ctrl) tg.push([t.ctrl,M.id]); if(Array.isArray(s.hc)) s.hc.forEach((q,k)=>{ if(Array.isArray(q)&&M.m[k+1]) tg.push([teams[q[0]?1:0].players[clamp(q[1]|0,0,10)],M.m[k+1][0]]); }); }
+      NET.tags=tg; }
     if(guest){ const tg=[], go=NET.go; // name tags over the other humans
       if(NET.seat&&go){ const hs=go.hs?1:0, hi=hs?c1:s.c; if(hi>=0) tg.push([teams[hs].players[clamp(hi|0,0,10)],NET.opp]);
         if(Array.isArray(s.hc)) s.hc.forEach((q,k)=>{ if(Array.isArray(q)&&k!==NET.seat-1&&go.m[k]) tg.push([teams[q[0]?1:0].players[clamp(q[1]|0,0,10)],go.m[k][0]]); }); }
       else if(!NET.seat) tg.push([teams[0].players[clamp(s.c|0,0,10)],NET.opp]);
       NET.tags=tg; } }
   hud();
-  if(guest){ if(goalNow){sfx.whistle(.5);sfx.cheer();confetti(clamp(ball.x,-HX,HX),ball.z);}
-    if(Array.isArray(s.bn)){ const tx=typeof s.bn[0]==='string'?s.bn[0].slice(0,40):''; if(NET.bseq!==null&&s.bn[2]!==NET.bseq&&tx&&!tx.startsWith('내가')) banner(tx,!!s.bn[1],1.8); NET.bseq=s.bn[2]; }
-    if(s.st==='pens'&&s.pt!==NET.ppt){NET.ppt=s.pt;banner(penMsg(s.pt|0,1),false,1.2);}
-    if(s.st!==NET.pst){ NET.pst=s.st; if(s.st==='pens'){$('hint').innerHTML=PEN_HINT;NET.ppt=-1;} else if(s.st==='halftime'){sfx.whistle(.6);} else if(s.st==='fulltime'){fullTime();pushState();} } }
+  { if(goalNow){sfx.whistle(.5);sfx.cheer();confetti(clamp(ball.x,-HX,HX),ball.z);}
+    if(Array.isArray(s.bn)){ const tx=typeof s.bn[0]==='string'?s.bn[0].slice(0,40):''; if(NET.bseq!==null&&s.bn[2]!==NET.bseq&&tx&&!tx.startsWith('내가')&&(guest||!tx.includes('나는'))) banner(tx,!!s.bn[1],1.8); NET.bseq=s.bn[2]; }
+    if(s.st==='pens'&&s.pt!==NET.ppt){NET.ppt=s.pt;banner(penMsg(s.pt|0,guest?1:-1),false,1.2);}
+    if(s.st!==NET.pst){ NET.pst=s.st; if(s.st==='pens'){$('hint').innerHTML=PEN_HINT;NET.ppt=-1;} else if(s.st==='halftime'){sfx.whistle(.6);} else if(s.st==='fulltime'&&guest){fullTime();pushState();} else if(s.st==='fulltime'){ sfx.whistle(.8); const k=G.pk, d=sc[0]-sc[1]||(k?k[0]-k[1]:0); banner(d?NET.specM.n[d>0?0:1]+' 승리!':'무승부',true,5); } } }
 }
 function startGuest(){
   clearControls();
@@ -955,8 +980,10 @@ function startGuest(){
   $('hint').innerHTML='나는 <b style="color:#ff9a9a">레드</b> 팀<br>'+controlHint;
   for(const id of ['menu','end','pause','lobby','spec']) $(id).hidden=true; $('hud').hidden=false; initAudio(); if(!NET.side) $('hint').innerHTML=$('hint').innerHTML.replace('레드','블루').replace('#ff9a9a','#8fb8ff'); banner('킥오프! 나는 '+(NET.side?'레드':'블루')+' 팀',false,2); G.state='guest';
 }
-function watchPeer(peer){ NET.watch=peer; quiet(NET.room.presence({watch:peer})); $('admin').hidden=true; $('hud').hidden=false; $('hint').hidden=true; $('spec').hidden=false; G.paused=false; G.state='spectate'; }
-function adminBack(){ NET.watch=null; if(NET.room) quiet(NET.room.presence({watch:null})); G.state='menu'; teams[0].human=false; $('hud').hidden=true; $('spec').hidden=true; $('admin').hidden=!NET.adminOpen; $('menu').hidden=NET.adminOpen; }
+function setWatch(peer){ NET.watch=peer; NET.specWas=false; NET.specT=0; if(NET.room) quiet(NET.room.presence({watch:peer})); }
+// a student who watches leaves the lobby list first, so the teacher's start never pairs them; leaving the view puts them back
+function watchPeer(peer){ NET.back=NET.inClass; if(NET.inClass) leaveClass(); initAudio(); setWatch(peer); NET.specSig=NET.specKey=''; NET.specM=null; NET.tags=[]; for(const id of ['admin','menu','lobby','hint','drillI']) $(id).hidden=true; $('ping').hidden=true; $('hud').hidden=false; $('spec').hidden=false; $('specB').textContent=NET.adminOpen?'학생 목록으로':'관전 끝내기'; document.body.classList.add('spec'); G.paused=false; G.state='spectate'; }
+function specBack(){ setWatch(null); document.body.classList.remove('spec'); scoreNames(['블루','레드']); G.state='menu'; G.repView=false; NET.tags=[]; for(const t of teams) t.human=false; $('hud').hidden=true; $('spec').hidden=true; if(NET.back){ NET.back=false; joinClass(); return; } $('admin').hidden=!NET.adminOpen; $('menu').hidden=NET.adminOpen; }
 const rowEls=new Map();
 function renderPeers(peers){
   const st=peers.filter(p=>p.presence&&typeof p.presence.nick==='string'&&p.presence.nick);
@@ -987,7 +1014,7 @@ function renderTeam(peers){ if(!NET.room) return; const st=peers.filter(p=>p.pre
   { const rs=JSON.stringify(rooms.map(r=>[r.peer,r.presence.rc,!!r.presence.go,mem(r.peer).map(p=>[nm(p),p.presence.tm?1:0])])); if(rs!==NET.arSig){ NET.arSig=rs; const el=$('aRooms'); el.textContent=rooms.length?'':'열린 방이 없습니다.';
     for(const r of rooms){ const tm=k=>mem(r.peer).filter(p=>(p.presence.tm?1:0)===k).map(nm).join(', ')||'컴퓨터', d=document.createElement('div'), b=document.createElement('button'); d.className='row'; d.appendChild(document.createTextNode('방 '+String(r.presence.rc||'').slice(0,4)+' · 블루: '+tm(0)+' · 레드: '+tm(1)+' · '+(r.presence.go?'경기 중':'대기 중')+' '));
       b.textContent='방 닫기'; b.onclick=()=>adminEmit('close',{h:r.peer}); d.appendChild(b); el.appendChild(d); } } }
-  $('tpNew').hidden=$('tpCode').hidden=$('tpJoin').hidden=!!NET.tr; $('tpOut').hidden=!NET.tr; $('tpGo').hidden=!NET.tr||NET.tr!==NET.me; $('tpB').hidden=$('tpR').hidden=!NET.tr; $('tpB').setAttribute('aria-pressed',!NET.tm); $('tpR').setAttribute('aria-pressed',!!NET.tm); $('tpB').style.borderColor=NET.tm?'':'var(--accent)'; $('tpR').style.borderColor=NET.tm?'var(--accent)':'';
+  $('tpNew').hidden=$('tpCode').hidden=$('tpJoin').hidden=!!NET.tr; $('tpOut').hidden=!NET.tr; $('lWatch').hidden=!!NET.tr; $('tpGo').hidden=!NET.tr||NET.tr!==NET.me; $('tpB').hidden=$('tpR').hidden=!NET.tr; $('tpB').setAttribute('aria-pressed',!NET.tm); $('tpR').setAttribute('aria-pressed',!!NET.tm); $('tpB').style.borderColor=NET.tm?'':'var(--accent)'; $('tpR').style.borderColor=NET.tm?'var(--accent)':'';
   const go=host&&NET.tr!==NET.me&&host.presence.go;
   const gi=go&&Array.isArray(go.m)?go.m.findIndex(q=>Array.isArray(q)&&q[0]===NET.me):-1;
   if(gi>=0&&go.id!==NET.lastStart&&NET.inClass&&!NET.adminOpen&&G.state==='menu'){ NET.lastStart=go.id; NET.role='guest'; NET.opp=NET.tr; NET.seat=gi+1; NET.side=go.m[gi][1]?1:0; NET.go=go; quiet(NET.room.presence({in:[0,0,0,0,0]})); startGuest(); pushState(); }
@@ -1003,13 +1030,15 @@ $('tpOut').onclick=()=>{ NET.tr=null; quiet(NET.room.presence({tr:null,go:null,r
 $('tpGo').onclick=()=>{ const n=[NET.tm?0:1,NET.tm?1:0], id=Date.now(), m=NET.room.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.tr===NET.me&&p.presence.nick).map(p=>[p.peer,p.presence.tm?1:0]).filter(q=>n[q[1]]++<4);
   NET.lastStart=id; NET.role='host'; NET.opp=null; NET.seat=0; NET.side=NET.tm?1:0; NET.coop=m; G.mode=4; $('lobby').hidden=true; startMatch(); banner('킥오프! 나는 '+(NET.side?'레드':'블루')+' 팀',false,2); quiet(NET.room.presence({go:{id,m,hs:NET.side}})); pushState(); };
 function adminEmit(topic,data){ if(!NET.room){$('aMsg').textContent=NO_ROOM;return Promise.resolve(false);} return NET.room.emit(topic,data).then(()=>true,e=>{ $('aMsg').textContent=e&&e.code==='not_permitted'?'관리자 비밀번호가 맞지 않아 시작할 수 없습니다. 주소 끝에 /admin 을 붙여 다시 열어 주세요.':'전송에 실패했습니다. 잠시 뒤 다시 눌러 주세요.'; return false; }); }
-$('bJoin').onclick=()=>{ const n=$('nick').value.trim().slice(0,12); if(!n){$('nick').focus();return;} NET.nick=n; REC.nick=n; saveRec(); NET.inClass=true; initAudio(); $('menu').hidden=true; $('lobby').hidden=false; NET.baseT=0; };
+$('bJoin').onclick=()=>{ const n=$('nick').value.trim().slice(0,12); if(!n){$('nick').focus();return;} NET.nick=n; REC.nick=n; saveRec(); joinClass(); };
+function joinClass(){ NET.inClass=true; initAudio(); $('menu').hidden=true; $('lobby').hidden=false; NET.baseT=0; }
+$('bWatch').onclick=$('lWatch').onclick=()=>watchPeer(null);
 $('bLeave').onclick=leaveClass;
 $('nick').value=typeof REC.nick==='string'?REC.nick.slice(0,12):''; $('myNo').value=REC.no||''; $('myNo').onchange=()=>{ const v=clamp($('myNo').value|0,0,99); REC.no=v||null; $('myNo').value=v||''; saveRec(); pushState(); };
 { const set=v=>{document.body.classList.toggle('touch',!!v);for(const o of $('lCtl').children)o.setAttribute('aria-pressed',+o.dataset.v===+v);}; set(document.body.classList.contains('touch')); $('lCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.v);}); }
 $('bAdmin').onclick=()=>{ NET.adminOpen=true; if(NET.inClass) leaveClass(); $('menu').hidden=true; $('admin').hidden=false; if(!NET.room) $('aMsg').textContent=NO_ROOM; };
 $('aClose').onclick=()=>{ NET.adminOpen=false; $('admin').hidden=true; $('menu').hidden=false; };
-$('specB').onclick=adminBack;
+$('specB').onclick=specBack;
 seg('aPvp','pvp',null,NET); seg('aDiff','diff',null,NET); seg('aLen','len',null,NET);
 $('aStart').onclick=async()=>{ const d={id:Date.now(),diff:NET.diff,len:NET.len};
   if(NET.pvp&&NET.room){ const st=NET.room.peers().filter(p=>p.presence&&typeof p.presence.nick==='string'&&p.presence.nick).map(p=>p.peer); for(let i=st.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[st[i],st[j]]=[st[j],st[i]];}
@@ -1025,10 +1054,10 @@ setInterval(()=>{ if(NET.room&&NET.running){ if(Date.now()-NET.running.id>(NET.r
   try{ if(window.claude&&window.claude.use) [room,user]=await Promise.all([window.claude.use('room'),window.claude.use('user')]); }catch(e){}
   if(!room){ $('netMsg').textContent='수업 모드 서버에 연결할 수 없습니다. 잠시 뒤 새로 고쳐 주세요. 혼자 하는 경기는 그대로 됩니다.'; return; }
   try{ adm=user?await user.canEdit():null; }catch(e){}
-  NET.room=room; $('bJoin').disabled=false; $('bAdmin').hidden=adm===false;
+  NET.room=room; $('bJoin').disabled=$('bWatch').disabled=false; $('bAdmin').hidden=adm===false;
   $('netMsg').textContent='이름을 쓰고 대기실에 들어가면 선생님이 시작할 때 함께 시작합니다.';
   const dead=()=>{ $('netMsg').textContent='수업 모드 연결이 끊어져 다시 연결하는 중입니다.'; };
-  room.on('start',m=>{ const d=m&&m.data||{}, id=+d.id; if(!NET.inClass||NET.adminOpen||!id||id===NET.lastStart) return; NET.lastStart=id; NET.seat=0; NET.coop=null; quiet(room.presence({go:null}));
+  room.on('start',m=>{ const d=m&&m.data||{}, id=+d.id; if(!id||id===NET.seen) return; if(NET.inClass||G.state==='spectate') NET.seen=id; /* the teacher's page repeats each start for minutes: obey it once, and never after watching or in a later team match */ if(!NET.inClass||NET.adminOpen) return; NET.lastStart=id; NET.seat=0; NET.coop=null; quiet(room.presence({go:null}));
     G.diff=clamp(d.diff|0,0,2); G.halfLen=clamp(+d.len||180,30,600); $('lobby').hidden=true; NET.ping=null; NET.pgAt=0;
     const pr=NET.me&&Array.isArray(d.pairs)&&d.pairs.find(q=>Array.isArray(q)&&(q[0]===NET.me||q[1]===NET.me));
     if(pr&&pr[1]===NET.me){NET.side=1;NET.role='guest';NET.opp=String(pr[0]);quiet(room.presence({in:[0,0,0,0,0]}));startGuest();}
